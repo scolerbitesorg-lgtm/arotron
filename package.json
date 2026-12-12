@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "type": "module",
   "private": true,
-  "description": "Aurotrone: a self-hosted AI hub that runs an assistant with real tools",
+  "description": "Arotron: a self-hosted AI hub that runs an assistant with real tools",
   "license": "MIT",
   "engines": {
     "node": ">=20"
@@ -14,6 +14,7 @@
     "test:login": "node test-login.mjs"
   },
   "dependencies": {
+    "playwright-core": "^1.66.0",
     "puppeteer-core": "26.1.0",
     "ws": "8.23.2"
   },

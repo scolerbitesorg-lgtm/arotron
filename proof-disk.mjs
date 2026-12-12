@@ -1,0 +1,23 @@
+import { withTask, tempRoot, promote, report, guard, sweep } from './diskpolicy.mjs';
+import fs from 'node:fs'; import path from 'node:path';
+const t0 = Date.now();
+const dir = tempRoot('proof-task');
+console.log('tempRoot:', dir);
+await withTask('proof-task', async (d) => {
+  fs.writeFileSync(path.join(d, 'shot.png'), Buffer.alloc(2*1024*1024));
+  fs.writeFileSync(path.join(d, 'page.html'), '<html>proof</html>');
+  fs.mkdirSync(path.join(d, 'cache'), { recursive: true });
+  fs.writeFileSync(path.join(d, 'cache', 'blob.bin'), Buffer.alloc(3*1024*1024));
+  fs.writeFileSync(path.join(d, 'kept-note.txt'), 'this one survives the task');
+  console.log('inside: entries =', fs.readdirSync(d).join(','), '| ~5 MB written');
+  const kept = promote(d, 'kept-note.txt');
+  console.log('promoted ->', kept, '| exists:', fs.existsSync(kept));
+});
+const after = fs.existsSync(dir);
+console.log('after task: temp dir still there?', after, '| elapsed ms:', Date.now() - t0);
+console.log('--- report ---');
+console.log(JSON.stringify(report(), null, 1).slice(0, 900));
+console.log('--- guard ---');
+console.log(JSON.stringify(guard()));
+console.log('--- sweep dry-run ---');
+console.log(JSON.stringify(sweep({ dryRun: true })).slice(0, 400));

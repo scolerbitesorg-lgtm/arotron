@@ -53,28 +53,20 @@ function park() {
     ch.destroy = () => { try { sock.destroy(); } catch {} };
     ch.setKeepAlive = () => {}; ch.end = () => { try { sock.end(); } catch {} };
     const hb = setInterval(() => { try { ch.write('.'); } catch {} }, 20000);
-    let phase = 'line', buf = Buffer.alloc(0), t = null;
+    let started = false, buf = Buffer.alloc(0);
     const next = () => { if (counted) { counted = false; open--; } park(); };
-    // One reader for the whole connection: the CONNECT line arrives first, everything after it is
-    // tunnel payload. Re-installing the reader after the line (the old code) dropped buffered bytes,
-    // which is why a proxied request stalled.
-    wsReader(sock, (payload) => {
-      if (phase === 'line') {
-        buf = Buffer.concat([buf, payload]);
-        const i = buf.indexOf(10); if (i < 0) return;
-        phase = 'data'; clearInterval(hb);
-        const m = /^CONNECT (\S+):(\d+)$/.exec(buf.slice(0, i).toString().trim()); const rest = buf.slice(i + 1);
-        next();
-        if (!m) return ch.destroy();
-        t = net.connect(+m[2], m[1]);
-        t.on('error', () => ch.destroy());
-        t.on('data', (x) => ch.write(x));
-        t.on('connect', () => { served++; ch.write('OK\n'); if (rest.length) t.write(rest); });
-        return;
-      }
-      if (t) t.write(payload);
-    }, () => { if (t) t.destroy(); clearInterval(hb); gone(); });
-    sock.on('close', () => { clearInterval(hb); if (t) t.destroy(); gone(); });
+    const onData = (d) => {
+      if (started) return;
+      buf = Buffer.concat([buf, d]); const i = buf.indexOf(10); if (i < 0) return;
+      started = true; clearInterval(hb);
+      const m = /^CONNECT (\S+):(\d+)$/.exec(buf.slice(0, i).toString().trim()); const rest = buf.slice(i + 1); next();
+      if (!m) return ch.destroy();
+      const t = net.connect(+m[2], m[1]);
+      t.on('error', () => ch.destroy()); ch.on('close', () => t.destroy());
+      t.on('connect', () => { served++; ch.write('OK\n'); if (rest.length) t.write(rest); sock.removeAllListeners('data'); wsReader(sock, (p) => t.write(p), () => t.destroy()); t.on('data', (x) => ch.write(x)); });
+    };
+    wsReader(sock, onData, () => { clearInterval(hb); gone(); });
+    sock.on('close', () => { clearInterval(hb); gone(); });
     sock.on('error', () => {});
   });
   req.end();

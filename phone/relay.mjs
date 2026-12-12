@@ -1,11 +1,13 @@
 // Runs on the phone (Termux, node). Only dials OUT; keeps idle tunnels open; each request is a plain TCP hop from this phone. No browser, no inbound ports.
-import http from 'node:http'; import net from 'node:net'; import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path';
+import http from 'node:http';
+import https from 'node:https'; import net from 'node:net'; import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path';
 const HOST = process.env.RELAY_HOST || 'sg-sgp06.altare.global', PORT = +(process.env.RELAY_PORT || 25619), N = +(process.env.RELAY_POOL || 6);
+const TLS = process.env.RELAY_TLS === '1' || PORT === 443;
 const SF = path.join(os.homedir(), '.relay-secret'); let secret = ''; try { secret = fs.readFileSync(SF, 'utf8').trim(); } catch {}
 let open = 0, served = 0, bad = 0;
 function park() {
   if (open >= N) return; open++;
-  const req = http.request({ host: HOST, port: PORT, path: '/relay/pool', headers: { Connection: 'Upgrade', Upgrade: 'tcpool', 'X-Relay-Secret': secret }, timeout: 0 });
+  const req = (TLS ? https : http).request({ host: HOST, port: PORT, path: '/relay/pool', headers: { Connection: 'Upgrade', Upgrade: 'tcpool', 'X-Relay-Secret': secret }, timeout: 0 });
   let counted = true; const gone = () => { if (counted) { counted = false; open--; } setTimeout(park, 1500); };
   req.on('response', (r) => { if (r.statusCode === 403) { bad++; if (bad === 1 && secret) console.log('relay refused (already paired to another phone, ask for a reset)'); if (bad === 8 && !secret) console.log('not paired yet: pairing window is closed, ask for it to be opened'); } r.resume(); gone(); });
   req.on('error', gone);

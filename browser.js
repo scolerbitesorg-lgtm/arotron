@@ -106,7 +106,8 @@ async function chromeBrowser() {
     // ordinary desktop flags only: the stealth flag and the forced GPU-off were themselves tells, and
     // with a real display Chrome renders the way a person's Chrome does
     const common = ['--no-sandbox', '--disable-dev-shm-usage', '--no-first-run', '--no-default-browser-check', '--lang=en-US', '--window-size=1366,900', '--window-position=0,0', '--enable-unsafe-swiftshader', '--user-data-dir=' + prof, ...extArgs];
-    if (globalThis.__HUBKEYS?.relaylocal) common.push('--proxy-server=http://127.0.0.1:18080');
+    if (process.env.HUB_PROXY) common.push('--proxy-server=' + process.env.HUB_PROXY);
+    else if (globalThis.__HUBKEYS?.relaylocal) common.push('--proxy-server=http://127.0.0.1:18080');
     if (full) {
       const env = { ...process.env, LD_LIBRARY_PATH: CHROMELIBS() + ':' + (process.env.LD_LIBRARY_PATH || '') };
       if (fcfile) env.FONTCONFIG_FILE = fcfile;

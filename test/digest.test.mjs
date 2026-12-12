@@ -23,7 +23,7 @@ const t = async (name, fn) => {
 
 await t('the digest names itself, carries the host line and the open todos', async () => {
   const out = await D.digest();
-  assert.match(out, /^Arotron digest - \d{4}-\d{2}-\d{2}/);
+  assert.match(out, /^Aurotrone digest - \d{4}-\d{2}-\d{2}/);
   assert.match(out, /uptime: /);
   assert.match(out, /check the dashboard/);
   assert.doesNotMatch(out, /ship the todo proof/, 'a done todo is not pending');
@@ -92,7 +92,7 @@ await t('a second digest mail on the same day is refused and sends nothing', asy
     const posted = JSON.parse(calls.find((c) => c.url.includes('/send')).body).raw.replace(/-/g, '+').replace(/_/g, '/');
     const raw = Buffer.from(posted, 'base64').toString('utf8');
     assert.match(raw, /To: \S+@\S+/);
-    assert.match(raw, /Subject: Arotron digest/);
+    assert.match(raw, /Subject: Aurotrone digest/);
   } finally {
     globalThis.fetch = realFetch;
     process.env.HUB_DATA = realData;

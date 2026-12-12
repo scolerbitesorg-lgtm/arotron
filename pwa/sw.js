@@ -1,7 +1,7 @@
-// Arotron's service worker: the app shell works offline, and a page that cannot reach the hub says so
+// Aurotrone's service worker: the app shell works offline, and a page that cannot reach the hub says so
 // instead of showing the browser's dinosaur. Nothing private is cached: the shell is the page HTML,
 // the manifest and the icons. Chat content is fetched fresh every time and never stored here.
-const V = 'arotron-v1';
+const V = 'aurotrone-v1';
 const SHELL = ['/', '/manifest.webmanifest', '/icon-192.png', '/icon-512.png', '/offline.html'];
 
 self.addEventListener('install', (e) => {

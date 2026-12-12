@@ -39,7 +39,7 @@ export async function ttsMp3(text) {
 
 export const voicePage = () => `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Arotron voice</title>
+<title>Aurotrone voice</title>
 <style>
  :root { color-scheme: dark; }
  body { margin:0; background:#0f1115; color:#e6e6e6; font:16px/1.5 system-ui,-apple-system,Segoe UI,sans-serif; }
@@ -60,7 +60,7 @@ export const voicePage = () => `<!doctype html>
  #txt { flex:1; background:#12151a; border:1px solid #23262d; color:#e6e6e6; border-radius:12px; padding:10px 12px; font:inherit; }
  .hint { font-size:12px; color:#7d8798; max-width:720px; margin:8px auto 0; }
 </style></head><body>
-<header><h1>Arotron voice</h1><span class="tag" id="mode">checking</span><span class="tag" id="st">idle</span></header>
+<header><h1>Aurotrone voice</h1><span class="tag" id="mode">checking</span><span class="tag" id="st">idle</span></header>
 <main><div id="log"></div></main>
 <footer>
  <div class="row">

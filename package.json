@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "type": "module",
   "private": true,
-  "description": "Arotron: a self-hosted AI hub that runs an assistant with real tools",
+  "description": "Aurotrone: a self-hosted AI hub that runs an assistant with real tools",
   "license": "MIT",
   "engines": {
     "node": ">=20"

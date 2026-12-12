@@ -1,7 +1,7 @@
 # Port queue: the 14 repos, feature by feature
 
-Bhai ka niyam (11 Dec, 10:57 PM): in 14 repos ke saare useful features, tricks aur tools Arotron me aane
-chahiye, na ki sirf 8. Ye file gap list hai: har repo ke saamne jo Arotron me pehle se hai (tool ka naam
+Bhai ka niyam (11 Dec, 10:57 PM): in 14 repos ke saare useful features, tricks aur tools Aurotrone me aane
+chahiye, na ki sirf 8. Ye file gap list hai: har repo ke saamne jo Aurotrone me pehle se hai (tool ka naam
 ke saath) aur jo baaki hai. Ek item = ek module + registry entry + dispatch + guard + test + public push +
 deployed hub pe real turn ka proof.
 
@@ -9,10 +9,10 @@ Repo READMEs se nikala gaya (11 Dec 2026): OpenHands, goose, hermes-agent, cline
 langgraph, autogen, open-instinct, OpenInstinct, SWE-agent, smolagents, aider, crewAI.
 
 ## Status marks
-- `done` — Arotron me tool hai aur uske paas test + real-run proof hai.
+- `done` — Aurotrone me tool hai aur uske paas test + real-run proof hai.
 - `part` — kaam ka kuch hissa hai, poora nahi.
 - `todo` — abhi nahi hai.
-- `n/a` — cheez Arotron ke liye matlab nahi rakhti (desktop UI, unka apna cloud, etc.)
+- `n/a` — cheez Aurotrone ke liye matlab nahi rakhti (desktop UI, unka apna cloud, etc.)
 
 ## Totals (counted by script off this file, 12 Dec 2026 01:35Z)
 
@@ -21,7 +21,7 @@ both impossible on this box and both carrying the probe that shows why (no docke
 zero capabilities, no display). Everything else has a test and a real-run proof in its row.
 
 ## OpenHands (All-Hands-AI/OpenHands)
-| feature | Arotron me | status |
+| feature | Aurotrone me | status |
 | --- | --- | --- |
 | agent loop with file/shell tools | `read_file`, `write_file`, `run_shell`, `patch` | done |
 | docker sandbox for command execution | `code_run`, `remote_shell`, `farm_task` (alag box); on this box the kernel sandbox (`sandbox_exec.py`: Landlock ABI 6 ruleset + rlimits) is what confines shell and code, and it is live (see the security section below) | n/a, reason given: a docker sandbox cannot exist on this container. Probed on the deployed box 12 Dec 01:40Z: `command -v docker` -> "no docker", `/var/run/docker.sock` -> "No such file or directory", `unshare -Ur true` and `unshare -U true` -> "Operation not permitted" (no user namespaces), `CapEff: 0000000000000000` (no capabilities at all), uid 988 unprivileged. Docker-in-docker, rootless podman and bubblewrap all need one of those three, so the substitute is the Landlock ruleset, which is a real kernel restriction and refuses `app/`, `data/` and `keys/` even from python. A per-run docker box would need a host that can run containers, which is a different server, not a code change |
@@ -32,7 +32,7 @@ zero capabilities, no display). Everything else has a test and a real-run proof 
 | canvas / desktop app | — | n/a |
 
 ## goose (block/goose)
-| feature | Arotron me | status |
+| feature | Aurotrone me | status |
 | --- | --- | --- |
 | resumable agent state machine | `session_save/load`, `graph_run/graph_resume`; every node writes a checkpoint to `<work>/.graphs/<run>/state.json`, and a defined flow is kept in `.graphs/defs.json`, so a run resumes after the process itself restarts, not only inside one process | done, live across a real restart. 12 Dec 01:07:42Z turn: `graph_define stage` (node a sets started, node b points at a flow that does not exist yet) -> `graph_run {flow:"stage"}` -> "error: node b failed: node b points at graph later, which is not defined (run stage-mxjpt755, resume with graph_resume)"; the flow `later` was then defined, the container was restarted (new pid at 01:09:21Z), and the turn at 01:09:45Z called `graph_resume {run_id:"stage-mxjpt755"}` -> "resumed and finished (1 nodes, run stage-mxjpt755) {\"started\":true,\"late\":true}" — the state from before the failure (started) and the state written after the restart (late) are both there, and only the node that had not finished ran. Pinned by test/subgraph.test.mjs and test/graphdefine.test.mjs (a fresh process listing and running the flows off disk) |
 | approval modes for dangerous commands | `control approvals`, shell gate NEVER set | done |
@@ -43,7 +43,7 @@ zero capabilities, no display). Everything else has a test and a real-run proof 
 | recipes (saved multi-step prompts) | `skill_manage` + `use_skill` + `skill_bundle` (same idea: a saved procedure with its own files) | done |
 
 ## hermes-agent (NousResearch/hermes-agent)
-| feature | Arotron me | status |
+| feature | Aurotrone me | status |
 | --- | --- | --- |
 | skills that grow | `skill_manage`, `use_skill`, `add_skill` | done |
 | prompt skills from a public index | `find_prompt_skill`, `use_prompt_skill` | done |
@@ -53,7 +53,7 @@ zero capabilities, no display). Everything else has a test and a real-run proof 
 | tool registry | `TOOLS` + registry test | done |
 
 ## cline (cline/cline)
-| feature | Arotron me | status |
+| feature | Aurotrone me | status |
 | --- | --- | --- |
 | plan vs act | `plan_mode` tool: 73 mutating tools refuse by name while it is on | done |
 | rules and skills | `project_rules`, skills | done |
@@ -65,17 +65,17 @@ zero capabilities, no display). Everything else has a test and a real-run proof 
 | MCP servers | `mcp_*` | done |
 
 ## pydantic-ai (pydantic/pydantic-ai)
-| feature | Arotron me | status |
+| feature | Aurotrone me | status |
 | --- | --- | --- |
 | typed tools with schema repair | `args.js` (setToolSpecs + prepareArgs) | done |
 | validation retries | FAILRE retry note + step repair | done |
 | structured output | `extract` tool: named fields, validated, retried once with the reason | done — 11 Dec 22:40Z live on the deployed hub: `extract {text:"Invoice INV-2026-77 dated 12 Dec 2026, total Rs 4,500, vendor Sharma Traders", fields:{invoice_no:str,total:num,vendor:str}}` -> "extracted (3 field(s), attempt 1): {\"invoice_no\": \"INV-2026-77\", \"total\": 4500, \"vendor\": \"Sharma Traders\"}" |
 | durable workflows (resume after crash) | job checkpoints + `restoreJobs`/`resumableJobs` + `visibleJobs`; risky jobs wait for a go-ahead | done |
 | observability of every request | `router.js` `__REQS`, `/status`, `digest` | done |
-| realtime voice | `voice_turn` (transcribe a note, answer in a real turn, speak the reply) + `speak`, `transcribe_audio`; recorded, not a live stream | done — 12 Dec 00:56Z live on the deployed hub: `voice_turn {path:"voice-test.mp3"}` -> "heard: Hello, this is a voice turn test. / reply: Voice test sun liya, awaaz theek aa rahi hai... / voice: voice message (en-IN-PrabhatNeural, 46800 bytes mp3) generated and sent to him." | `speak` alone, outside `voice_turn`, also works from the panel env: 12 Dec 01:02Z turn "Call the speak tool right now" -> `speak {text:"Arotron speak test, sunein."}` -> "voice message (en-IN-PrabhatNeural, 16416 bytes mp3) generated and sent to him", 2 steps, 5.6s (the TTS library resolves from /home/container/br, which is the default, so the earlier worry that the panel env had no HUB_BR was wrong).
+| realtime voice | `voice_turn` (transcribe a note, answer in a real turn, speak the reply) + `speak`, `transcribe_audio`; recorded, not a live stream | done — 12 Dec 00:56Z live on the deployed hub: `voice_turn {path:"voice-test.mp3"}` -> "heard: Hello, this is a voice turn test. / reply: Voice test sun liya, awaaz theek aa rahi hai... / voice: voice message (en-IN-PrabhatNeural, 46800 bytes mp3) generated and sent to him." | `speak` alone, outside `voice_turn`, also works from the panel env: 12 Dec 01:02Z turn "Call the speak tool right now" -> `speak {text:"Aurotrone speak test, sunein."}` -> "voice message (en-IN-PrabhatNeural, 16416 bytes mp3) generated and sent to him", 2 steps, 5.6s (the TTS library resolves from /home/container/br, which is the default, so the earlier worry that the panel env had no HUB_BR was wrong).
 
 ## agno (agno-agi/agno)
-| feature | Arotron me | status |
+| feature | Aurotrone me | status |
 | --- | --- | --- |
 | agent teams with roles | `crew_define`, `crew_run`, `crew_status` | done |
 | memory + knowledge base | `memory`, `search_files`, `repo_map` | done |
@@ -85,7 +85,7 @@ zero capabilities, no display). Everything else has a test and a real-run proof 
 | RAG with reranking | `search_ranked` (BM25 + phrase/proximity/filename rerank) | done |
 
 ## langgraph (langchain-ai/langgraph)
-| feature | Arotron me | status |
+| feature | Aurotrone me | status |
 | --- | --- | --- |
 | graph of steps with state | `graph_run/graph_status/graph_resume/graph_list` | done |
 | human-in-the-loop interrupts | approvals, `clarify`, `pair_*` | done |
@@ -94,7 +94,7 @@ zero capabilities, no display). Everything else has a test and a real-run proof 
 | subgraphs / nested state | a node can be `{ graph: "name" }`: the inner graph runs with the parent's state and merges back; self-reference refused at define time; `graph_define` lets a live turn build the flow itself (declarative nodes only: set / from / inc / append / graph, so nothing from the model runs as code), and a defined flow is written to `.graphs/defs.json` so it is there after a restart | done, live on the deployed hub. 12 Dec 01:04:50Z real turn: `graph_define {name:"bump",nodes:{step:{inc:{n:1},next:"end"}}}` -> "flow bump defined with nodes step (entry step)", `graph_define {name:"wrap",nodes:{go:{graph:"bump",next:"done"},done:{set:{ok:true},next:"end"}}}` -> "flow wrap defined with nodes go, done (entry go)", `graph_run {flow:"wrap",input:{n:1}}` -> "flow wrap finished (2 nodes, run wrap-mxjppxyk) {\"n\":2,\"ok\":true}" — the inner flow incremented the parent's state and the outer flow's own node then set ok. Restart survival, same box: the container restarted at 01:06:04Z (new pid), and a turn at 01:06:44Z called `graph_list` -> "flows: bump, wrap" and `graph_run wrap {n:10}` -> "{n:11,ok:true}", so the flows came back off disk. Pinned by test/subgraph.test.mjs (4 checks) and test/graphdefine.test.mjs (5 checks: define+run through the tool, a fresh process listing the flows off disk, self-reference refused, do-nothing node and bad edge and bad name refused, two flows pointing at each other stopped by the depth guard by name). Two defects the run found: `entry` was spread before `...def` so a flow defined without an explicit entry ran 0 nodes, and two flows pointing at each other recursed until the stack died — both fixed and both now asserted |
 
 ## autogen (microsoft/autogen)
-| feature | Arotron me | status |
+| feature | Aurotrone me | status |
 | --- | --- | --- |
 | multi-agent group chat | `crew_run`, `agent_spawn` | done |
 | code executor | `run_code`, `code_run` | done |
@@ -103,7 +103,7 @@ zero capabilities, no display). Everything else has a test and a real-run proof 
 | event-driven agent runtime | `webhook_add/events`, `hook_add` | done |
 
 ## open-instinct (mariagorskikh/open-instinct) and OpenInstinct (Merit-Systems/OpenInstinct)
-| feature | Arotron me | status |
+| feature | Aurotrone me | status |
 | --- | --- | --- |
 | chat on a phone channel | Telegram bot, `whatsapp_send`, `peer_dm` | done |
 | password vault | `secret_list`, `secret_make` | done |
@@ -113,7 +113,7 @@ zero capabilities, no display). Everything else has a test and a real-run proof 
 | contact-aware messaging | `users_list`, `user_detail` | done |
 
 ## SWE-agent (SWE-agent/SWE-agent)
-| feature | Arotron me | status |
+| feature | Aurotrone me | status |
 | --- | --- | --- |
 | agent-computer interface (narrow commands) | `read_file`, `patch`, `search_files`, `repo_map` | done |
 | repo map | `repo_map` | done |
@@ -122,7 +122,7 @@ zero capabilities, no display). Everything else has a test and a real-run proof 
 | trajectory logs | `work/turns.log` | done |
 
 ## smolagents (huggingface/smolagents)
-| feature | Arotron me | status |
+| feature | Aurotrone me | status |
 | --- | --- | --- |
 | code-writing agents | `run_code`, `code_run` | done |
 | sandboxed execution | `code_run` runs under the Landlock sandbox with rlimits; `farm_task` runs on another box | done |
@@ -131,7 +131,7 @@ zero capabilities, no display). Everything else has a test and a real-run proof 
 | secure interpreter (separate kernel) | same box, but Landlock + rlimits in `sandbox_exec.py` (memory, cpu, file size, fds) | done |
 
 ## aider (Aider-AI/aider)
-| feature | Arotron me | status |
+| feature | Aurotrone me | status |
 | --- | --- | --- |
 | repo map | `repo_map` | done |
 | lint loop | `lint_run` | done |
@@ -141,7 +141,7 @@ zero capabilities, no display). Everything else has a test and a real-run proof 
 | voice input/output | `speak`, `transcribe_audio` | done |
 
 ## crewAI (crewAIInc/crewAI)
-| feature | Arotron me | status |
+| feature | Aurotrone me | status |
 | --- | --- | --- |
 | crews with roles and tasks | `crew_define/run/status/list` | done |
 | flows (event-driven orchestration) | `graph_run`, `hook_*`, `webhook_*` | done |

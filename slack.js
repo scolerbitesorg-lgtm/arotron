@@ -1,4 +1,4 @@
-// Slack connector: his own workspace Arotron (team T0CRK7YUC94) through the "Arow" bot he installed.
+// Slack connector: his own workspace Aurotrone (team T0CRK7YUC94) through the "Arow" bot he installed.
 // The bot token lives in data/slacktoken, outside the git checkout, so a deploy cannot delete it.
 // This file can list channels, read a channel's messages, and post one message to a channel he names.
 // It cannot delete, archive, invite, kick or change anything in the workspace: the method allowlist
@@ -14,7 +14,7 @@ export function token() {
 }
 
 export const connected = () => Boolean(token());
-export const workspace = () => 'Arotron (T0CRK7YUC94)';
+export const workspace = () => 'Aurotrone (T0CRK7YUC94)';
 
 // The only Slack methods this connector may ever call.
 export const ALLOWED = new Set([
@@ -59,7 +59,7 @@ const nameOf = (s) => String(s || '').trim().replace(/^#/, '').toLowerCase();
 // refused before any message call is made, so a typo can never post somewhere else.
 export async function resolve(channel) {
   const want = String(channel || '').trim();
-  if (!want) throw new Error('which channel? give a name like all-arotron or a channel id like C0CSFHY4CDN');
+  if (!want) throw new Error('which channel? give a name like all-aurotrone or a channel id like C0CSFHY4CDN');
   const list = await channels();
   const byId = list.find((c) => c.id === want);
   if (byId) return byId;

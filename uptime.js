@@ -37,7 +37,7 @@ async function probe(h) {
   if (!allowed(h.url)) return { ...h, ok: false, status: 0, ms: 0, error: 'not on the watch list' };
   const t0 = Date.now();
   try {
-    const r = await fetch(h.url, { method: 'GET', redirect: 'follow', signal: AbortSignal.timeout(15000), headers: { 'user-agent': 'ArotronUptime/1' } });
+    const r = await fetch(h.url, { method: 'GET', redirect: 'follow', signal: AbortSignal.timeout(15000), headers: { 'user-agent': 'AurotroneUptime/1' } });
     return { ...h, ok: r.status < 400, status: r.status, ms: Date.now() - t0 };
   } catch (e) {
     return { ...h, ok: false, status: 0, ms: Date.now() - t0, error: String(e?.name === 'TimeoutError' ? 'timeout after 15s' : (e?.message || e)).slice(0, 120) };

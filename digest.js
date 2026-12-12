@@ -32,7 +32,7 @@ function mailLines(text, max = 5) {
 export async function digest() {
   const parts = [];
   const stamp = new Date().toISOString().replace('T', ' ').slice(0, 16) + ' UTC';
-  parts.push('Arotron digest - ' + stamp);
+  parts.push('Aurotrone digest - ' + stamp);
 
   let mail = 'mail: not connected';
   try {
@@ -101,7 +101,7 @@ export async function mailDigest({ force = false, at = Date.now() } = {}) {
   const st = mailState();
   if (!force && st.date === today) return 'digest mail: already sent today at ' + String(st.at || '').slice(11, 16) + ' UTC, nothing sent again';
   const body = await digest();
-  const subject = 'Arotron digest';
+  const subject = 'Aurotrone digest';
   const out = await g.send({ to: DIGEST_TO, subject, body });
   if (!/^sent to /.test(String(out))) return 'digest mail failed: ' + out;
   saveMailState({ date: today, at: new Date(at).toISOString(), to: DIGEST_TO, result: String(out).slice(0, 200) });

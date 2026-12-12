@@ -3,10 +3,10 @@
 
 Source of the rows: the live Hermes install inventory (hermes-capability-inventory-*.json).
 Status rule, applied mechanically so no row can be marked live by hand:
-  live      - an Arotron tool in the row is named in the proof of a row already marked live
+  live      - an Aurotrone tool in the row is named in the proof of a row already marked live
               in the checklist above, and that row's proof is quoted in this matrix.
   partial   - the tool exists but no run is written down.
-  missing   - nothing in Arotron does it.
+  missing   - nothing in Aurotrone does it.
   out of scope - the row is Hermes's own product plumbing, or his own rule rules it out;
               the reason is written in the row.
 Run: python3 tools/gen-parity.py > /tmp/parity.md   (then paste, or use --write)
@@ -36,7 +36,7 @@ def live_proof(tools, cap=''):
     p = re.sub(r'\s+', ' ', best['proof'])[:220]
     return 'row %d (%s): %s' % (best['n'], best['name'], p)
 
-# (hermes capability, what Hermes has, arotron equivalent, tools, forced status, note)
+# (hermes capability, what Hermes has, aurotrone equivalent, tools, forced status, note)
 # usage tiers: 1 = how he uses Arow every day, 2 = regular, 3 = plumbing / rare
 T = {}
 def add(tier, cap, what, equiv, tools=(), status=None, note=''):
@@ -49,15 +49,15 @@ add(1, 'terminal', 'Terminal & Processes', 'run_shell (work dir, timeout, output
 add(1, 'file', 'File Operations', 'read_file, write_file, list_dir, patch (edit in place), search_files', ['patch', 'search_files'])
 add(1, 'code_execution', 'Code Execution', 'run_code (node/python), code_run (a project loop with events)', ['run_code', 'code_run'])
 add(2, 'vision', 'Vision / Image Analysis', 'describe_image (shrinks a big photo under the provider cap first)', ['describe_image'], status='live', note='real turn 16:16:59Z: generated an image, then describe_image read it back - "[nemotron-3.5-bolt-e4b] Is image mein ek rhesus (red) raccoon dikh raha hai jo barf se dhaki lakdi ki bench par baitha hai". Before the fix the same call failed: "all providers failed: nvidia:skipped-size 1009584>400000"')
-add(2, 'video', 'Video Analysis (disabled in Hermes)', 'video_understand reads a video\'s frames and audio', ['video_understand'], note='Hermes ships this switched off; Arotron runs it')
+add(2, 'video', 'Video Analysis (disabled in Hermes)', 'video_understand reads a video\'s frames and audio', ['video_understand'], note='Hermes ships this switched off; Aurotrone runs it')
 add(2, 'image_gen', 'Image Generation', 'generate_image (FLUX.1 schnell on Cloudflare Workers AI, free; Pollinations fallback), style_art', ['generate_image'], status='live', note='two real turns tonight: "image generated (FLUX.1 schnell on Cloudflare Workers AI, free, 1024x1024, 612872 bytes, 4.4s), saved as images/img_1796919405592.jpg" and an earlier 757004-byte one')
-add(2, 'video_gen', 'Video Generation (disabled in Hermes)', 'make_video, style_video, style_video_svg', ['make_video'], note='Hermes ships this switched off; Arotron builds the video')
+add(2, 'video_gen', 'Video Generation (disabled in Hermes)', 'make_video, style_video, style_video_svg', ['make_video'], note='Hermes ships this switched off; Aurotrone builds the video')
 add(2, 'tts', 'Text-to-Speech', 'speak, speak_kokoro', ['speak'])
 add(2, 'stt', 'Speech-to-Text (disabled in Hermes)', 'transcribe_audio', ['transcribe_audio'])
 add(1, 'skills', 'Skills', 'skill_manage, add_skill, use_skill, find_prompt_skill, and a skill per workflow in skills/', ['skill_manage'])
 add(1, 'memory', 'Memory', 'memory, remember/forget, note_add/note_search/note_get, per-user memory files', ['memory', 'note_add'])
 add(1, 'todo', 'Task Planning', 'kanban board, /plan, project_rules, and a job per piece of work', ['kanban'], status='partial', note='a board and a plan file exist; there is no todo list the model edits per step')
-add(2, 'kanban', 'Kanban (disabled in Hermes)', 'kanban tool with boards, cards, moves', ['kanban'], note='Hermes ships this switched off; Arotron runs it')
+add(2, 'kanban', 'Kanban (disabled in Hermes)', 'kanban tool with boards, cards, moves', ['kanban'], note='Hermes ships this switched off; Aurotrone runs it')
 add(1, 'session_search', 'Session Search', 'session_save/session_list/session_load, search_files over the work dir', ['session_load', 'session_list'])
 add(1, 'clarify', 'Clarifying Questions', 'clarify (buttons or text), and the go-ahead prompt a held job raises', ['clarify'])
 add(1, 'delegation', 'Task Delegation', 'delegate, agent_spawn/agent_result/agent_say/agent_inbox, crew_run', ['agent_spawn'])
@@ -86,7 +86,7 @@ SK = [
  ('email-inbox-triage', 'sort an inbox', 'send_email exists; reading an inbox is not built', [], 'partial', 'no IMAP read path'),
  ('himalaya', 'CLI email client', 'send_email (SMTP) only', [], 'partial', ''),
  ('youtube-content', 'work with YouTube video', 'media_download, video_understand, transcribe_audio', ['media_download', 'video_understand'], None, ''),
- ('obsidian', 'read/write an Obsidian vault', 'note_add/note_search (markdown notes in the hub)', ['note_add'], None, 'Arotron keeps its own notes, not a vault path'),
+ ('obsidian', 'read/write an Obsidian vault', 'note_add/note_search (markdown notes in the hub)', ['note_add'], None, 'Aurotrone keeps its own notes, not a vault path'),
  ('document-to-action-items', 'turn a document into tasks', 'read_document + kanban', ['read_document', 'kanban'], None, ''),
  ('google-workspace', 'Gmail/Calendar/Drive', 'nothing: no Google OAuth connector', [], 'missing', 'the one he would notice most; needs an OAuth app'),
  ('maps', 'places, directions', 'geocode (Nominatim) and route (OSRM), both keyless', [], 'live', 'run on the hub: geocode("Meerut") -> 28.9963296,77.7061915 (city); route Meerut -> Delhi -> 86.4 km, about 74 min by driving'),
@@ -215,8 +215,8 @@ add(3, 'sys:curator', 'background skill maintenance', 'scheduleSkillReview', [],
 add(3, 'sys:kanban.db', 'kanban.db (toolset disabled)', 'kanban tool, proven live', ['kanban'], None, '')
 add(3, 'sys:SOUL.md persona', 'a persona file the model reads', 'the system prompt in agent.js, plus per-user memory', [], 'partial', 'persona is code, not a file he can edit')
 add(3, 'sys:not_working items', 'video, video_gen, stt, x_search, kanban, context_engine, a2a off; computer_use unverified; bolt model broken',
-    'video and kanban run in Arotron; stt partial; x_search gated on a paid key; computer_use refused by name', [], 'live',
-    'Arotron runs four of the seven things Hermes ships switched off')
+    'video and kanban run in Aurotrone; stt partial; x_search gated on a paid key; computer_use refused by name', [], 'live',
+    'Aurotrone runs four of the seven things Hermes ships switched off')
 
 out = []
 counts = {'live': 0, 'partial': 0, 'missing': 0, 'out of scope': 0}
@@ -231,12 +231,12 @@ for cap, d in sorted(T.items(), key=lambda kv: (kv[1]['tier'], kv[0])):
         elif d['tools']:
             st, proof = 'partial', 'tool exists (' + ', '.join(d['tools']) + '); no run written down yet'
         else:
-            st, proof = 'missing', 'nothing in Arotron does this yet'
+            st, proof = 'missing', 'nothing in Aurotrone does this yet'
     else:
         if st == 'live':
             proof = live_proof(d['tools'], cap) or d['note'] or 'run written down in the row above'
         else:
-            proof = d['note'] or ('tool exists (' + ', '.join(d['tools']) + '); no run written down yet' if d['tools'] else 'nothing in Arotron does this yet')
+            proof = d['note'] or ('tool exists (' + ', '.join(d['tools']) + '); no run written down yet' if d['tools'] else 'nothing in Aurotrone does this yet')
     if d['note'] and st == 'live' and proof != d['note']:
         proof = proof + ' - ' + d['note']
     counts[st] += 1
@@ -249,7 +249,7 @@ lines.append('Every row is a capability the live Hermes install declared, read o
 lines.append('(`hermes-capability-inventory-9d14ad98.json`). Its own trust note: "capability = declared by the')
 lines.append('installed CLI/config. Anything disabled, stubbed or unverified is marked in the status field."')
 lines.append('')
-lines.append('The status here is not typed by hand: a row is **live** only when an Arotron tool in it is named in the')
+lines.append('The status here is not typed by hand: a row is **live** only when an Aurotrone tool in it is named in the')
 lines.append('proof of a row already marked live above, and that proof is quoted. Otherwise the tool exists and the row')
 lines.append('is **partial**, or nothing does it and the row is **missing**.')
 lines.append('')
@@ -259,7 +259,7 @@ lines.append('')
 lines.append('**Counts: %d rows - %d live, %d partial, %d missing, %d out of scope.**' % (
     len(out), counts['live'], counts['partial'], counts['missing'], counts['out of scope']))
 lines.append('')
-lines.append('| # | Hermes capability | what it is | Arotron status | Arotron equivalent and proof |')
+lines.append('| # | Hermes capability | what it is | Aurotrone status | Aurotrone equivalent and proof |')
 lines.append('| --- | --- | --- | --- | --- |')
 for i, (tier, rank, cap, what, equiv, st, proof) in enumerate(out, 1):
     clean = lambda s: str(s).replace('|', '/').replace('\n', ' ')

@@ -1,6 +1,6 @@
-# Arotron
+# Aurotrone
 
-Arotron is a self-hosted AI hub: a single Node process that runs an assistant with real tools. It
+Aurotrone is a self-hosted AI hub: a single Node process that runs an assistant with real tools. It
 answers on the web, on Telegram and on Discord, and it can browse pages, run code, edit files,
 deploy sites, send mail, keep memory and workstreams, and schedule its own jobs.
 
@@ -29,8 +29,8 @@ Everything runs on your own machine or server. There is no hosted backend to sig
 ## Setup
 
 ```bash
-git clone https://github.com/<you>/arotron.git
-cd arotron
+git clone https://github.com/<you>/aurotrone.git
+cd aurotrone
 npm install
 cp .env.example .env      # then fill in what you need
 node start.mjs

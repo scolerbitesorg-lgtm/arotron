@@ -33,7 +33,7 @@ const stub = (handler) => {
 const channelsJson = {
   ok: true,
   channels: [
-    { id: 'C0CSFHY4CDN', name: 'all-arotron', is_member: true },
+    { id: 'C0CSFHY4CDN', name: 'all-aurotrone', is_member: true },
     { id: 'C0CRFTWG2AH', name: 'new-channel', is_member: false },
   ],
 };
@@ -59,7 +59,7 @@ await t('the method surface is an allowlist with no delete, archive, invite or k
 await t('a post with no text never reaches Slack', async () => {
   writeToken();
   stub(() => ({ json: channelsJson }));
-  const out = await S.run({ action: 'post', channel: 'all-arotron', text: '   ' });
+  const out = await S.run({ action: 'post', channel: 'all-aurotrone', text: '   ' });
   assert.match(out, /needs the message text/);
   assert.equal(calls.length, 0);
 });
@@ -86,11 +86,11 @@ await t('a real post resolves the name, posts only to that channel id, and retur
   stub((u) => (u.includes('chat.postMessage')
     ? { json: { ok: true, ts: '1796973855.940969', channel: 'C0CSFHY4CDN' } }
     : u.includes('chat.getPermalink')
-      ? { json: { ok: true, permalink: 'https://arotron.slack.com/archives/C0CSFHY4CDN/p1796973855940969' } }
+      ? { json: { ok: true, permalink: 'https://aurotrone.slack.com/archives/C0CSFHY4CDN/p1796973855940969' } }
       : { json: channelsJson }));
-  const out = await S.run({ action: 'post', channel: '#all-arotron', text: 'Arow here' });
-  assert.match(out, /posted to #all-arotron \(C0CSFHY4CDN\) at ts=1796973855.940969/);
-  assert.match(out, /arotron\.slack\.com\/archives/);
+  const out = await S.run({ action: 'post', channel: '#all-aurotrone', text: 'Arow here' });
+  assert.match(out, /posted to #all-aurotrone \(C0CSFHY4CDN\) at ts=1796973855.940969/);
+  assert.match(out, /aurotrone\.slack\.com\/archives/);
   const post = calls.find((c) => c.method === 'chat.postMessage');
   assert.ok(post, 'chat.postMessage was called');
   assert.match(post.body, /channel=C0CSFHY4CDN/);
@@ -116,7 +116,7 @@ await t('history clamps the count and renders oldest first with the real text', 
       { ts: '1796973855.940969', user: 'U0CRG20SA77', text: 'first message' },
     ] } }
     : { json: channelsJson }));
-  const out = await S.run({ action: 'history', channel: 'all-arotron', count: 9999 });
+  const out = await S.run({ action: 'history', channel: 'all-aurotrone', count: 9999 });
   assert.match(calls.find((c) => c.method === 'conversations.history').body, /limit=50/);
   const lines = out.trim().split('\n');
   assert.match(lines[1], /first message$/);
@@ -126,7 +126,7 @@ await t('history clamps the count and renders oldest first with the real text', 
 await t("Slack's own error is passed through, not swallowed", async () => {
   writeToken();
   stub((u) => (u.includes('chat.postMessage') ? { json: { ok: false, error: 'channel_not_found' } } : { json: channelsJson }));
-  const out = await S.run({ action: 'post', channel: 'all-arotron', text: 'hi' });
+  const out = await S.run({ action: 'post', channel: 'all-aurotrone', text: 'hi' });
   assert.match(out, /channel_not_found/);
 });
 

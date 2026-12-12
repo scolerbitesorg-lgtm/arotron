@@ -433,10 +433,10 @@ Plan, in the order it has to happen:
 1. `remote_shell` - install the Google Cloud CLI in the container (persisted under `data/`, not
    `app/`, because `app/` is re-cloned on every deploy), authorize it once as arow, then the tool
    runs a command and returns stdout, stderr and the exit code. Proof: `uname -a`, `nproc`, and an
-   ffmpeg encode, all run from inside Arotron and quoted back.
+   ffmpeg encode, all run from inside Aurotrone and quoted back.
 2. `remote_gpu` - a worker notebook in Colab polling a job queue (the hub's own API), enqueuing from
-   Arotron and waiting for the result. Proof: a real GPU job (torch matmul benchmark or an NVENC
-   encode) with the GPU name returned into Arotron.
+   Aurotrone and waiting for the result. Proof: a real GPU job (torch matmul benchmark or an NVENC
+   encode) with the GPU name returned into Aurotrone.
 3. Routing - a job that is GPU-shaped or arrives while the box is busy goes remote; small work stays
    local; every job records which path it took.
 

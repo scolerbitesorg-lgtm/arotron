@@ -1,5 +1,5 @@
 // Agent-to-agent surface: an A2A (Agent2Agent) endpoint another agent can call, and peer DMs
-// between two Arotron hubs. Both run a real turn on the receiving side; neither is a canned reply.
+// between two Aurotrone hubs. Both run a real turn on the receiving side; neither is a canned reply.
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -94,7 +94,7 @@ export async function handleA2A(reqBody, { origin = 'a2a' } = {}) {
   return reply(task);
 }
 
-// Peer DM: this hub sends a message to another Arotron and gets the other side's real reply back.
+// Peer DM: this hub sends a message to another Aurotrone and gets the other side's real reply back.
 export async function sendPeer({ url, token: tok, text, from = 'arow', timeoutMs = 180000 }) {
   const u = String(url || '').trim();
   if (!/^https?:\/\//i.test(u)) throw new Error('peer url must be http(s)');

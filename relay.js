@@ -1,9 +1,46 @@
 // Outbound-only phone relay: a phone dials OUT and parks idle tunnels here; HTTPS CONNECT requests (hub Chrome via loopback, Actions Chrome via the public port with a token) are sent through one idle tunnel and exit from the phone's own IP.
-import crypto from 'node:crypto'; import net from 'node:net';
+import crypto from 'node:crypto'; import net from 'node:net'; import { EventEmitter } from 'node:events';
 const pool = []; let phoneSecret = null, pairUntil = 0, lastSeen = 0, used = 0, failed = 0, bytes = 0;
 export const relayStats = () => ({ paired: !!phoneSecret, idle: pool.length, lastSeenAgoS: lastSeen ? Math.round((Date.now() - lastSeen) / 1000) : null, used, failed, pairOpen: Date.now() < pairUntil });
 export const openPair = (min = 15) => { pairUntil = Date.now() + min * 60000; return min; };
 export const resetPair = () => { phoneSecret = null; pool.splice(0).forEach((s) => s.destroy()); };
+
+// ---- websocket framing (Cloudflare only forwards a standard Upgrade: websocket, not a custom one) ----
+const WS_GUID = '258EAFA5-E914-47DA-95CA-C5AB0DC85B11';
+function wsAccept(key) { return crypto.createHash('sha1').update(String(key) + WS_GUID).digest('base64'); }
+// server -> client: one unmasked binary frame per write
+function wsWrite(sock, buf) {
+  const b = Buffer.isBuffer(buf) ? buf : Buffer.from(String(buf));
+  const len = b.length; let head;
+  if (len < 126) head = Buffer.from([0x82, len]);
+  else if (len < 65536) { head = Buffer.alloc(4); head[0] = 0x82; head[1] = 126; head.writeUInt16BE(len, 2); }
+  else { head = Buffer.alloc(10); head[0] = 0x82; head[1] = 127; head.writeUInt32BE(0, 2); head.writeUInt32BE(len, 6); }
+  try { sock.write(Buffer.concat([head, b])); } catch {}
+}
+// parse incoming frames (client frames are masked) and hand payloads to onData
+function wsReader(sock, onData, onClose) {
+  let buf = Buffer.alloc(0);
+  sock.on('data', (d) => {
+    buf = Buffer.concat([buf, d]);
+    for (;;) {
+      if (buf.length < 2) return;
+      const op = buf[0] & 0x0f, masked = (buf[1] & 0x80) !== 0; let len = buf[1] & 0x7f, off = 2;
+      if (len === 126) { if (buf.length < 4) return; len = buf.readUInt16BE(2); off = 4; }
+      else if (len === 127) { if (buf.length < 10) return; len = Number(buf.readBigUInt64BE(2)); off = 10; }
+      const need = off + (masked ? 4 : 0) + len;
+      if (buf.length < need) return;
+      let payload;
+      if (masked) { const m = buf.slice(off, off + 4); off += 4; payload = Buffer.alloc(len); for (let i = 0; i < len; i++) payload[i] = buf[off + i] ^ m[i % 4]; }
+      else payload = buf.slice(off, off + len);
+      buf = buf.slice(need);
+      if (op === 8) { try { sock.end(); } catch {} onClose && onClose(); return; }
+      if (op === 9) { try { sock.write(Buffer.concat([Buffer.from([0x8a, payload.length]), payload])); } catch {} continue; }
+      if (op === 10) continue;
+      if (payload.length) onData(payload);
+    }
+  });
+}
+
 const eq = (a, b) => { const x = Buffer.from(String(a)), y = Buffer.from(String(b)); return x.length === y.length && crypto.timingSafeEqual(x, y); };
 function tunnel(target, client, head, tries = 0) {
   let ph = null; while (pool.length) { const c = pool.pop(); if (c.destroyed || Date.now() - (c.__seen || 0) > 60000) { try { c.destroy(); } catch {} continue; } ph = c; break; }
@@ -24,14 +61,29 @@ function tunnel(target, client, head, tries = 0) {
 }
 export function attach(server, getToken) {
   server.on('upgrade', (req, socket) => {
-    if (!req.url.startsWith('/relay/pool') || req.headers.upgrade !== 'tcpool') return socket.destroy();
+    if (!req.url.startsWith('/relay/pool')) return socket.destroy();
+    // Standard websocket handshake only: Cloudflare drops a custom "Upgrade: tcpool", so the phone
+    // never reached the pool through the tunnel. Frames are decoded here and the payload is handed to
+    // the same raw-tunnel code below.
+    const up = String(req.headers.upgrade || '').toLowerCase();
+    if (up !== 'websocket') return socket.destroy();
     const given = String(req.headers['x-relay-secret'] || '');
     if (!phoneSecret) { if (Date.now() > pairUntil) { socket.end('HTTP/1.1 403 Forbidden\r\n\r\n'); return; } phoneSecret = crypto.randomBytes(24).toString('hex'); }
     else if (!eq(given, phoneSecret)) { socket.end('HTTP/1.1 403 Forbidden\r\n\r\n'); return; }
-    socket.write('HTTP/1.1 101 Switching Protocols\r\nConnection: Upgrade\r\nUpgrade: tcpool\r\nX-Relay-Secret: ' + phoneSecret + '\r\n\r\n');
-    socket.setNoDelay(true); socket.setKeepAlive(true, 20000); lastSeen = Date.now(); pool.push(socket);
-    const rm = () => { const i = pool.indexOf(socket); if (i >= 0) pool.splice(i, 1); }; socket.on('close', rm); socket.on('error', rm);
-    socket.__seen = Date.now(); socket.on('data', () => { lastSeen = Date.now(); socket.__seen = Date.now(); });
+    const key = String(req.headers['sec-websocket-key'] || '');
+    socket.write('HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Accept: ' + wsAccept(key) + '\r\nX-Relay-Secret: ' + phoneSecret + '\r\n\r\n');
+    socket.setNoDelay(true); socket.setKeepAlive(true, 20000); lastSeen = Date.now();
+    const fake = new EventEmitter();
+    fake.destroyed = false; fake.__seen = Date.now();
+    fake.write = (b) => { wsWrite(socket, b); return true; };
+    fake.end = () => { try { socket.end(); } catch {} };
+    fake.destroy = () => { fake.destroyed = true; try { socket.destroy(); } catch {} };
+    fake.setNoDelay = () => {}; fake.setKeepAlive = () => {};
+    wsReader(socket, (payload) => { lastSeen = Date.now(); fake.__seen = Date.now(); fake.emit('data', payload); }, () => { fake.destroyed = true; fake.emit('close'); });
+    socket.on('close', () => { fake.destroyed = true; fake.emit('close'); });
+    socket.on('error', () => { fake.destroyed = true; fake.emit('close'); });
+    pool.push(fake);
+    const rm = () => { const i = pool.indexOf(fake); if (i >= 0) pool.splice(i, 1); }; fake.on('close', rm);
   });
   server.on('connect', (req, client, head) => {
     const m = /^Basic (.+)$/.exec(req.headers['proxy-authorization'] || ''); const pw = m ? Buffer.from(m[1], 'base64').toString().split(':').slice(1).join(':') : '';

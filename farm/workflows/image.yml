@@ -1,0 +1,65 @@
+# Image resize, convert and background removal. The hub has no ImageMagick and no model for the cutout.
+name: image
+on:
+  workflow_dispatch:
+    inputs:
+      tag: { required: true }
+      url: { description: 'public URL of the image', required: true }
+      action: { description: 'resize | convert | removebg', required: true, default: 'resize' }
+      width: { required: false, default: '0' }
+      height: { required: false, default: '0' }
+      format: { description: 'convert: jpg | png | webp', required: false, default: 'jpg' }
+jobs:
+  image:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq imagemagick
+          python3 -m pip install --quiet --upgrade pip
+      - run: |
+          mkdir -p in out
+          f=$(basename "$URL" | tr -cd 'A-Za-z0-9._-')
+          # A browser-ish user agent: Wikimedia and a few CDNs answer plain curl with 400.
+          curl -fsSL --retry 2 --max-time 120 -A "Mozilla/5.0 (X11; Linux x86_64) arow-farm/1.0" "$URL" -o "in/$f"
+          ls -la in
+        env:
+          # Inputs go through the environment, never into the shell text: a quote in an input used to
+          # break out of the quoted string (the same bug that broke step.yml, fixed 12 Dec).
+          URL: ${{ inputs.url }}
+      - name: resize or convert
+        if: inputs.action != 'removebg'
+        run: |
+          f=$(ls in | head -1)
+          if [ "${{ inputs.action }}" = "resize" ]; then
+            magick "in/$f" -resize "${WIDTH}x${HEIGHT}>" out/resized.png
+          else
+            magick "in/$f" "out/converted.${FORMAT}"
+          fi
+          ls -la out
+        env:
+          WIDTH: ${{ inputs.width }}
+          HEIGHT: ${{ inputs.height }}
+          FORMAT: ${{ inputs.format }}
+      - name: remove the background
+        if: inputs.action == 'removebg'
+        run: |
+          python3 -m pip install --quiet rembg onnxruntime pillow
+          f=$(ls in | head -1)
+          # The rembg CLI imports filetype and watchdog without declaring them and dies on a bare
+          # runner (runs 48912536740 and 48912756371); the library call below skips the CLI entirely.
+          python3 - "$f" <<'PY'
+          import sys
+          from rembg import remove
+          from PIL import Image
+          src = 'in/' + sys.argv[1]
+          remove(Image.open(src)).save('out/cutout.png')
+          print('wrote out/cutout.png')
+          PY
+          ls -la out
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ inputs.tag }}
+          path: out/
+          retention-days: 1

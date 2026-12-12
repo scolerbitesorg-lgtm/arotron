@@ -48,7 +48,7 @@ export function createLogin({ ROOT, TOKEN }) {
       return res.end('<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Link expired</title><body style="margin:0;background:#0f1115;color:#e6e6e6;font:17px system-ui;padding:28px;line-height:1.5"><h2 style="margin:0 0 10px">Ye link expire ho gaya</h2><p>Link 24 ghante ke liye hota hai. Arow se naya link mangwao.</p></body>');
     }
     console.log('login link opened', who, 'next=' + next, 'use #' + (ok.uses || 1));
-    res.writeHead(302, { 'Set-Cookie': `hub=${TOKEN}; Path=/; HttpOnly; Max-Age=${ttl()}; SameSite=Lax`, Location: next, 'Cache-Control': 'no-store' });
+    res.writeHead(302, { 'Set-Cookie': `hub=${TOKEN}; Path=/; HttpOnly; Max-Age=${ttl()}; SameSite=Lax; Secure`, Location: next, 'Cache-Control': 'no-store' });
     return res.end();
   }
 

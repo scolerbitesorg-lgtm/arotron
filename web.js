@@ -227,7 +227,7 @@ const HANDLER = async (req, res) => {
     // Session length is the owner's call: a personal box can keep the login for as long as it likes
     // (HUB_SESSION_TTL, seconds), while the default stays short.
     const ttl = Math.max(60, Number(process.env.HUB_SESSION_TTL || 43200) || 43200);
-    res.writeHead(302, { 'Set-Cookie': `hub=${TOKEN}; Path=/; HttpOnly; Max-Age=${ttl}; SameSite=Lax`, Location: '/' }); return res.end();
+    res.writeHead(302, { 'Set-Cookie': `hub=${TOKEN}; Path=/; HttpOnly; Max-Age=${ttl}; SameSite=Lax; Secure`, Location: '/' }); return res.end();
   }
   if (!ok) {
     const livePath = u.pathname === '/live' || u.pathname.startsWith('/api/live/');

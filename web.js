@@ -94,13 +94,13 @@ document.getElementById('dn2').onclick=async()=>{let pu='',pj='';try{const r=awa
  const text=pj?('Live view me mera kaam ho gaya. Job #'+pj+' ka result batao, aur page '+pu+' par jo dikhe wahi likho.'):('Live view me mera kaam ho gaya. Page: '+pu+' par aage badho aur jo dikhe wahi batao.');
  await post('/api/send',{text:text,mode:'auto'});s.textContent='Bhej diya'};
 </script>`;
-const PAGE = `<!doctype html><html lang=hi><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Arotron</title>
+const PAGE = `<!doctype html><html lang=hi><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Arow AI</title>
 <link rel=manifest href="/manifest.webmanifest">
 <meta name=theme-color content="#0f1115">
-<meta name=application-name content="Arotron">
+<meta name=application-name content="Arow AI">
 <meta name=apple-mobile-web-app-capable content="yes">
 <meta name=apple-mobile-web-app-status-bar-style content="black-translucent">
-<meta name=apple-mobile-web-app-title content="Arotron">
+<meta name=apple-mobile-web-app-title content="Arow AI">
 <link rel=apple-touch-icon href="/icon-192.png">
 <link rel=icon type="image/png" href="/icon-192.png">
 <style>*{box-sizing:border-box}body{margin:0;font:15px system-ui;background:#0f1115;color:#e6e6e6;display:flex;flex-direction:column;height:100vh}
@@ -109,7 +109,7 @@ header{padding:10px 14px;background:#161a22;display:flex;gap:10px;align-items:ce
 .u{background:#25406b}.a{background:#1d222c}.t{background:#14171d;color:#9aa4b5;font:12px monospace}
 form{display:flex;gap:8px;padding:10px;background:#161a22}textarea{flex:1;height:56px;border-radius:8px;border:0;padding:8px;background:#0f1115;color:#fff;font:inherit}
 button,select{border:0;border-radius:8px;padding:0 14px;background:#2f6fed;color:#fff;font:inherit}button.s{background:#6b2f2f}select{background:#2a2f3a}</style></head><body>
-<header><b>Arotron</b><span id=ph style="font:12px monospace;color:#9aa4b5"></span><button class=s id=install type=button style="display:none">Install</button><button class=s id=stop type=button>Stop</button></header>
+<header><b>Arow AI</b><span id=ph style="font:12px monospace;color:#9aa4b5"></span><button class=s id=install type=button style="display:none">Install</button><button class=s id=stop type=button>Stop</button></header>
 <div id=log></div><form id=f><textarea id=q placeholder="Baat karo ya kaam bolo..." autofocus></textarea><button>Send</button></form>
 <script>
 const log=document.getElementById('log'),q=document.getElementById('q');
@@ -233,7 +233,7 @@ const HANDLER = async (req, res) => {
     const livePath = u.pathname === '/live' || u.pathname.startsWith('/api/live/');
     const body = livePath
       ? '<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Live view link</title><body style="margin:0;background:#0f1115;color:#e6e6e6;font:17px system-ui;padding:28px;line-height:1.5"><h2 style="margin:0 0 10px">Ye live view link kaam nahi kar raha</h2><p>Link expire ho gaya hai (10 minute ka hota hai), ya galat/adhoora copy hua hai.</p><p style="color:#9aa4b5">Arow se naya live link mangwao aur use poora kholo. Agar dobara yahi dikhe to batao, main naya link bana dunga.</p></body>'
-      : '<!doctype html><meta charset=utf-8><title>Private</title><body style="background:#0f1115;color:#e6e6e6;font:17px system-ui;padding:28px">Ye page private hai.</body>';
+      : '<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Arow AI</title><body style="margin:0;background:#0f1115;color:#e6e6e6;font:17px system-ui;padding:28px;line-height:1.5"><h2 style="margin:0 0 10px">Arow AI</h2><p style="color:#9aa4b5">Open your login link to continue.</p></body>';
     res.writeHead(403, { 'Content-Type': 'text/html; charset=utf-8' });
     return res.end(body);
   }

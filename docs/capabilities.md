@@ -17,7 +17,7 @@ Marks:
 - **out of scope** - the list itself rules it out (five of the Telegram commands are the other
   project's own install commands). The command still answers, with what Arow does instead.
 
-Totals as of 11 Dec 2026, 20:25 IST, counted by script off this file (the status cell of every row that starts with an H id): **164 H-rows - 136 live, 4 partial, 0 missing, 22 out of scope, 2 optional (H35 and H48, both WhatsApp, his own call).** `python3 tools/gen-parity.py` re-derives the Hermes half.
+Totals as of 12 Dec 2026, 19:53 IST, counted by script off this file (the status cell of every row that starts with an H id or a number): **320 rows - 280 live, 8 partial, 0 missing, 27 out of scope, 3 optional, 1 blocked, 1 n/a.** `python3 tools/gen-parity.py` re-derives the Hermes half.
 
 The Hermes parity matrix at the bottom is the second half: 147 rows, one per capability the live
 Hermes install declared - 70 live, 52 partial, 13 missing, 12 out of scope. Its counts are separate
@@ -592,3 +592,13 @@ Security jo isi round me mila aur theek hua (dono live proof ke saath, `docs/por
   dono chains me chain ke shuru me hai aur test wahi pin karta hai.
 - **Jobs restart ke baad**: interrupted job `ALL_JOBS` me tha par `list_jobs` "no jobs yet" bolta tha; ab
   `visibleJobs` dono mila ke dikhata hai.
+## 12 Dec 2026: naya deploy, nayi cheezein
+
+| # | kaam | kya hai | status | proof / what is missing |
+| --- | --- | --- | --- | --- |
+| 151 | Aurotrone nova pe live | poora hub dusre Altare server (nova, sg-sgp01) pe chalta h, named Cloudflare tunnel ke through, fixed URL | live | `https://aurotrone.studysher.eu.cc` - bina cookie 403 (gate page, heading "Arow AI"), cookie ke saath `/` -> 200, 13540 bytes, `<title>Arow AI`; `/api/jobs` -> `[]`; `/api/live/size` -> `{"vw":720,"vh":1200}`. Asli turn: `POST /channel/hook` -> `{"reply":"HUB LIVE","providers":["openrouter:3421ms"]}`. Tunnel `3021f59e-778d-4934-b7b6-c84b4bc017eb`, ingress `aurotrone.studysher.eu.cc -> 127.0.0.1:8788` |
+| 152 | Disk policy (task-based) | har task ka apna temp root, task khatam hote hi delete, `promote()` se rakhna, `sweep()` orphan ke liye, 85% guard | partial | sandbox me synthetic tree pe chala: dry-run 6 delete + 1 archive, real run 7 delete + 1 archive; `keys/`, `data/`, main untouched. Guard: 55% ok, 80% cleanup, 92% reject. Hub pe wire karna baaki h (nova ka disk 94% bhara h, isliye yahi agla step) |
+| 153 | OmniParser vision tier | DOM + AX khaali ho to page ka screenshot OmniParser se padho (icon boxes) aur unhi pe click karo | partial | sandbox page agent me: `AGENT_FORCE_VISION=1` pe 16 boxes ~3s, doosre run me 24 boxes 2.54s, model `icon_detect.pt` 38 MB. Nova pe nahi lagaya - wahan model tier ke liye alag process chahiye |
+| 154 | Audio models (measured) | chaar TTS/upscale/denoise models ke asli numbers, taaki chunna aasan ho | partial | Paradee 8M int8 ONNX: load 1.26s, Hindi 3 lines -> 13.32s audio 0.52s me (RTF 0.039, 25.4x), peak RSS 237 MB. Prakriti: load 13.66s, RTF 0.994, 1699 MB. FlashSR lite: 16k->48k, 1.3x realtime. LavaSR denoiser: 0.8 MB weights, 28x realtime, 905 MB RSS. Devanagari me English loanwords fail: Whisper round-trip WER hf_alpha 44.2%, hm_omega 48.1% (17 me se 2 aur 1 loanword sahi). Arow ke voice path me sirf Paradee juda h, baaki nahi |
+| 155 | Phone relay | phone bahar se dial karta h, hub ka traffic uske IP se nikalta h (Instagram jaise datacenter-block ke liye) | partial | `relay.js` + `phone/relay.mjs`; client me TLS patch kiya (RELAY_TLS=1 / port 443), push `8a0f4c68543a`. Pairing window khulti h (`POST /api/relay/open` -> `{"pairing_minutes":15}`), script serve hota h (`/phone/relay.mjs` -> 200, 2878 bytes), stats `{"paired":false,"idle":0,"pairOpen":true}`. Phone se aaj tak pair nahi hua - client Termux me chalta h, browser se nahi |
+| 156 | Watchdog / supervision | hub aur tunnel mar jayein to 30s me wapas, boot pe bhi | live | `pkill -f '^node start.mjs'` -> process gaya (log `signal: SIGTERM`), ~30s me watchdog ne uthaya (`session ready admin admin`, `web up on 127.0.0.1:8788`), public URL phir 403/200. `/root/arotron-watchdog.sh` -> `keepalive-hub.sh` + `keepalive-tunnel.sh`; pgrep anchored (`^node start.mjs`) kyunki unanchored pattern apni hi ssh command line match kar leta tha. Box pe systemd offline aur crontab nahi, isliye boot `/root/start-nova.sh` se (Altare ka start script) |

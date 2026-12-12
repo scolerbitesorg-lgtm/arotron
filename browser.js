@@ -1104,6 +1104,19 @@ export async function browserTool(name, a, ctx = {}) {
     }
     return C.describe(r) + (r.status === 'solved' && !a.type_into ? '\n(read it, but no field was given: pass type_into to put it on the page)' : '');
   }
+  if (name === 'browser_click_at') {
+    const S1 = sessions.get(sid); const p1 = S1 && S1.page;
+    if (!p1) return 'error: no page open yet. Open one with browser_open first.';
+    const x = Math.round(Number(a.x)); const y = Math.round(Number(a.y));
+    if (!Number.isFinite(x) || !Number.isFinite(y)) return 'error: x and y are required numbers';
+    try {
+      if (!p1.__cdp) p1.__cdp = await p1.createCDPSession();
+      await p1.__cdp.send('Input.dispatchMouseEvent', { type: 'mouseMoved', x, y, button: 'none', buttons: 0 });
+      await p1.__cdp.send('Input.dispatchMouseEvent', { type: 'mousePressed', x, y, button: 'left', buttons: 1, clickCount: 1 });
+      await p1.__cdp.send('Input.dispatchMouseEvent', { type: 'mouseReleased', x, y, button: 'left', buttons: 0, clickCount: 1 });
+      return 'clicked at ' + x + ',' + y + ' (viewport coordinates)';
+    } catch (e) { return 'error: ' + String(e && e.message || e).slice(0, 140); }
+  }
   if (name === 'browser_a11y') {
     const S0 = sessions.get(sid); const p0 = S0 && S0.page;
     if (!p0) return 'error: no page open yet. Open one with browser_open first.';
@@ -1170,6 +1183,7 @@ export const BROWSER_TOOLS = [
   { name: 'browser_type', description: 'Type into an input by number or CSS selector. submit=true submits the form afterwards. Only fake or user-approved data, never real passwords unless he gave them.', parameters: { type: 'object', properties: { target: { type: 'string' }, text: { type: 'string' }, submit: { type: 'boolean' } }, required: ['target', 'text'] } },
   { name: 'browser_flow', description: 'DO A WHOLE FORM IN ONE CALL: an ordered list of steps run in one browser session, so a signup or login takes 1 call instead of 15. steps: [{op:"open",url}|{op:"fill",target,text,submit}|{op:"click",target}|{op:"wait",ms}|{op:"wait_text",text,timeout_s}|{op:"read"}|{op:"submit",target}]. target is an element number from the last read, visible text, or a CSS selector. Returns what matched at every step and the final page, or a clean error naming the step that failed. Same real Chrome, persistent profile, human typing.', parameters: { type: 'object', properties: { steps: { type: 'array', items: { type: 'object' } } }, required: ['steps'] } },
   { name: 'browser_screenshot', description: 'Screenshot the current page with Chromium (proper fonts incl. Hindi) and send it to him in chat. full=true for the whole page; selector=\'#id or css\' for one element only.', parameters: { type: 'object', properties: { full: { type: 'boolean' } } } },
+  { name: 'browser_click_at', description: 'Click at a viewport coordinate (x,y) on the page you have open. Use this for anything inside an iframe, such as a reCAPTCHA checkbox, where an element click does not land.', parameters: { type: 'object', properties: { x: { type: 'number' }, y: { type: 'number' } }, required: ['x', 'y'] } },
   { name: 'browser_captcha', description: 'Handle a captcha on the page you already have open: notice it (turnstile, reCAPTCHA, hCaptcha, Arkose, image or text captcha), give it a real chance to clear itself, read the answer from a screenshot (farm OCR, then a vision model), and say "captcha not read (<kind>)" if it cannot. Give type_into (the answer field selector) to put the answer on the page, submit=true to send it.', parameters: { type: 'object', properties: { type_into: { type: 'string' }, submit: { type: 'boolean' }, timeout_s: { type: 'number' } }, required: [] } },
   { name: 'browser_profile', description: 'The browser session itself: action=list shows the open sessions (engine, url), action=export writes the session\'s cookies and storage state to a file under data/profiles (a real copy you can name, not a guess), action=close shuts that session and frees its memory. sid defaults to the chat session.', parameters: { type: 'object', properties: { action: { type: 'string', description: 'list | export | close' }, sid: { type: 'string' } }, required: ['action'] } },
   { name: 'browser_a11y', description: 'Check the open page for the accessibility problems that are cheap to find: missing alt text, unlabelled fields, buttons and links with nothing to read out, heading order, duplicate ids, missing lang. Returns counts and the first few names.', parameters: { type: 'object', properties: {}, required: [] } },

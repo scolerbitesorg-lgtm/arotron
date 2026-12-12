@@ -39,7 +39,32 @@ export function shrinkForVision(buf, mime) {
 
 export async function describeBuf(buf, mime, question) {
   const s = shrinkForVision(buf, mime);
-  const r = await chat([{ role: 'user', content: [{ type: 'text', text: question || 'Describe this image briefly and read any text in it.' }, { type: 'image_url', image_url: { url: `data:${s.mime};base64,${s.buf.toString('base64')}` } }] }], { role: 'vision', only: 'nvidia', timeoutMs: 40000 });
+  const q = question || 'Describe this image briefly and read any text in it.';
+  // Direct NIM vision first: the router path returned "all providers failed" while the same model
+  // answered a plain request, and these NIM models put the answer in reasoning_content when
+  // max_tokens is small. Two models, then the router as the fallback.
+  const nk = globalThis.__HUBKEYS?.nvidia;
+  if (nk) {
+    for (const model of ['nvidia/nemotron-3.5-bolt-e4b', 'nvidia/nemotron-3.5-super-vl-120b-a12b']) {
+      try {
+        const res = await fetch('https://integrate.api.nvidia.com/v1/chat/completions', {
+          method: 'POST',
+          headers: { authorization: 'Bearer ' + nk, 'content-type': 'application/json' },
+          body: JSON.stringify({ model, messages: [{ role: 'user', content: [{ type: 'text', text: q }, { type: 'image_url', image_url: { url: `data:${s.mime};base64,${s.buf.toString('base64')}` } }] }], max_tokens: 400, temperature: 0 }),
+          signal: AbortSignal.timeout(40000),
+        });
+        if (!res.ok) continue;
+        const j = await res.json();
+        const m = j?.choices?.[0]?.message || {};
+        const text = String(m.content || m.reasoning_content || '').trim();
+        if (text) {
+          const note = s.shrunk ? ` (image shrunk from ${Math.round(buf.length / 1024)} KB to ${Math.round(s.buf.length / 1024)} KB so the vision provider accepts it)` : '';
+          return `[${model.split('/').pop()}] ` + text.slice(0, 3000) + note;
+        }
+      } catch {}
+    }
+  }
+  const r = await chat([{ role: 'user', content: [{ type: 'text', text: q }, { type: 'image_url', image_url: { url: `data:${s.mime};base64,${s.buf.toString('base64')}` } }] }], { role: 'vision', only: 'nvidia', timeoutMs: 40000 });
   const note = s.shrunk ? ` (image shrunk from ${Math.round(buf.length / 1024)} KB to ${Math.round(s.buf.length / 1024)} KB so the vision provider accepts it)` : '';
   return `[${r.model?.split('/').pop()}] ` + String(r.message.content || '').trim().slice(0, 3000) + note;
 }

@@ -563,7 +563,7 @@ ${scheds.length ? scheds.map((x) => row([x.next || x.at || x.when || '-', String
       session, key: session.key || 'admin', chatId: 'web:cmd', role: session.role || 'admin', root: ROOT,
       send: (t) => { out.push({ type: 'text', text: String(t).slice(0, 4000) }); return Promise.resolve(); },
       sendFile: async (buf, name) => { out.push({ type: 'file', name, bytes: buf.length }); },
-      runAgent: (task, opts = {}) => A.runAgent(task, { root: ROOT, maxSteps: opts.maxSteps || 8, sid: 'chat' }),
+      runAgent: (task, opts = {}) => A.runAgent(task, { root: ROOT, maxSteps: opts.maxSteps || 30, sid: 'chat' }),
       startBg: (task) => A.startBg(session, task, process.env),
       stop: () => { let n = 0; for (const ac of cur) { ac.abort(); n++; } return n > 0; },
       discardStuck: () => cur.clear(),

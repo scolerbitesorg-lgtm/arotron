@@ -710,6 +710,10 @@ async function cdpKeys(p, text) {
   if (!p.__cdp) p.__cdp = await p.createCDPSession();
   const s = String(text);
   for (const ch of s) {
+    // Letters and digits have a real code ("KeyA", "Digit7"). Punctuation does not: sending
+    // code "Key." makes Chrome drop the event, which is how a typed email lost its dot
+    // ("arowaimodel@gmailcom" reached Kaggle and the login failed). Insert those as text instead.
+    if (!/[A-Za-z0-9]/.test(ch)) { await p.__cdp.send('Input.insertText', { text: ch }).catch(() => {}); continue; }
     const vk = /[0-9]/.test(ch) ? 48 + Number(ch) : ch.toUpperCase().charCodeAt(0);
     await p.__cdp.send('Input.dispatchKeyEvent', { type: 'keyDown', text: ch, unmodifiedText: ch, key: ch, code: /[0-9]/.test(ch) ? 'Digit' + ch : 'Key' + ch.toUpperCase(), windowsVirtualKeyCode: vk, nativeVirtualKeyCode: vk }).catch(() => {});
     await p.__cdp.send('Input.dispatchKeyEvent', { type: 'keyUp', key: ch, code: /[0-9]/.test(ch) ? 'Digit' + ch : 'Key' + ch.toUpperCase(), windowsVirtualKeyCode: vk, nativeVirtualKeyCode: vk }).catch(() => {});

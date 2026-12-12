@@ -167,7 +167,9 @@ export async function sess(sid, force) {
   let S = sessions.get(sid);
   if (S && !S.dead && (!force || S.engine === force)) return S;
   if (S) await closeSession(sid);
-  S = { sid, engine: force || 'obscura', url: '' }; sessions.set(sid, S);
+  // HUB_BROWSER_DEFAULT=chromium makes every session use the one Chromium profile, so a login made
+  // in the live view is the same login the agent's own browser sees.
+  S = { sid, engine: force || process.env.HUB_BROWSER_DEFAULT || 'obscura', url: '' }; sessions.set(sid, S);
   if (S.engine === 'obscura') { try { S.page = await newObsPage(S); } catch (e) { await closeSession(sid, true); S = { sid, engine: 'chromium', url: '', note: 'obscura unavailable: ' + e.message.slice(0, 60) }; sessions.set(sid, S); } }
   if (S.engine === 'chromium') S.page = await withChrome(newChromePage);
   if (S.engine === 'pw') { const disp = await ensureDisplay().catch(() => null); S.pw = await PW.open(S.sid, { display: disp || '' }); S.page = S.pw.page; }

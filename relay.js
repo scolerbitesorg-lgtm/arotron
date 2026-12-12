@@ -1,5 +1,5 @@
 // Outbound-only phone relay: a phone dials OUT and parks idle tunnels here; HTTPS CONNECT requests (hub Chrome via loopback, Actions Chrome via the public port with a token) are sent through one idle tunnel and exit from the phone's own IP.
-import crypto from 'node:crypto'; import net from 'node:net'; import { EventEmitter } from 'node:events';
+import crypto from 'node:crypto'; import net from 'node:net'; import { Duplex } from 'node:stream';
 const pool = []; let phoneSecret = null, pairUntil = 0, lastSeen = 0, used = 0, failed = 0, bytes = 0;
 export const relayStats = () => ({ paired: !!phoneSecret, idle: pool.length, lastSeenAgoS: lastSeen ? Math.round((Date.now() - lastSeen) / 1000) : null, used, failed, pairOpen: Date.now() < pairUntil });
 export const openPair = (min = 15) => { pairUntil = Date.now() + min * 60000; return min; };
@@ -73,17 +73,20 @@ export function attach(server, getToken) {
     const key = String(req.headers['sec-websocket-key'] || '');
     socket.write('HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Accept: ' + wsAccept(key) + '\r\nX-Relay-Secret: ' + phoneSecret + '\r\n\r\n');
     socket.setNoDelay(true); socket.setKeepAlive(true, 20000); lastSeen = Date.now();
-    const fake = new EventEmitter();
-    fake.destroyed = false; fake.__seen = Date.now();
-    fake.write = (b) => { wsWrite(socket, b); return true; };
-    fake.end = () => { try { socket.end(); } catch {} };
-    fake.destroy = () => { fake.destroyed = true; try { socket.destroy(); } catch {} };
+    // A real Duplex, not an EventEmitter: tunnel() calls ph.pipe(client), and an EventEmitter has no
+    // pipe - that is why the CONNECT was accepted (used:1) but no byte ever came back.
+    const fake = new Duplex({
+      write(chunk, enc, cb) { try { wsWrite(socket, chunk); } catch (e) {} cb(); },
+      read() {},
+      destroy(err, cb) { try { socket.destroy(); } catch (e) {} cb(err); },
+    });
+    fake.__seen = Date.now();
     fake.setNoDelay = () => {}; fake.setKeepAlive = () => {};
-    wsReader(socket, (payload) => { lastSeen = Date.now(); fake.__seen = Date.now(); fake.emit('data', payload); }, () => { fake.destroyed = true; fake.emit('close'); });
-    socket.on('close', () => { fake.destroyed = true; fake.emit('close'); });
-    socket.on('error', () => { fake.destroyed = true; fake.emit('close'); });
+    wsReader(socket, (payload) => { lastSeen = Date.now(); fake.__seen = Date.now(); if (!fake.destroyed) { try { fake.push(payload); } catch (e) {} } }, () => { if (!fake.destroyed) { try { fake.push(null); } catch (e) {} } });
+    socket.on('close', () => { if (!fake.destroyed) { try { fake.push(null); } catch (e) {} } });
+    socket.on('error', () => { try { fake.destroy(); } catch (e) {} });
     pool.push(fake);
-    const rm = () => { const i = pool.indexOf(fake); if (i >= 0) pool.splice(i, 1); }; fake.on('close', rm);
+    const rm = () => { const i = pool.indexOf(fake); if (i >= 0) pool.splice(i, 1); }; fake.on('close', rm); fake.on('error', rm);
   });
   server.on('connect', (req, client, head) => {
     const m = /^Basic (.+)$/.exec(req.headers['proxy-authorization'] || ''); const pw = m ? Buffer.from(m[1], 'base64').toString().split(':').slice(1).join(':') : '';

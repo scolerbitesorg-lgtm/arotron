@@ -50,8 +50,8 @@ export const NV_CHAINS = {
 const mcool = {}; // model -> cooldown until
 // Which model to try, in which order, per role. The first two are raced against each other.
 export const ROLE_SLOTS = {
-  chat: [['groq', 'openai/gpt-oss-120b'], ['nvidia', 'nvidia/nemotron-3.5-super-vl-120b-a12b'], ['groq', 'qwen/qwen3.8-27b'], ['nvidia2', 'nvidia/nemotron-3.5-super-vl-120b-a12b'], ['nvidia', 'minimaxai/minimax-m3.1-flash'], ['cohere', null], ['nvidia', 'nvidia/nemotron-3-ultra-550b-a55b'], ['openrouter', null]],
-  agent: [['nvidia', 'nvidia/nemotron-3.5-super-vl-120b-a12b'], ['nvidia2', 'nvidia/nemotron-3.5-super-vl-120b-a12b'], ['groq', 'openai/gpt-oss-120b'], ['nvidia', 'minimaxai/minimax-m3.1-flash'], ['cohere', null], ['nvidia', 'nvidia/nemotron-3-ultra-550b-a55b'], ['openrouter', null]],
+  chat: [['nvidia', 'nvidia/nemotron-3.5-super-vl-120b-a12b'], ['nvidia2', 'nvidia/nemotron-3.5-super-vl-120b-a12b'], ['nvidia', 'minimaxai/minimax-m3.1-flash'], ['nvidia', 'nvidia/nemotron-3-ultra-550b-a55b'], ['nvidia', 'nvidia/nemotron-3.5-lightning-30b-a3b'], ['cohere', null], ['openrouter', null]],
+  agent: [['nvidia', 'nvidia/nemotron-3-ultra-550b-a55b'], ['nvidia', 'nvidia/nemotron-3.5-super-vl-120b-a12b'], ['nvidia', 'nvidia/nemotron-3-nano-omni-30b-a3b-reasoning'], ['nvidia', 'minimaxai/minimax-m3.1-flash'], ['nvidia', 'nvidia/nemotron-3.5-lightning-30b-a3b'], ['nvidia', 'thinkingmachines/inkling-2-small'], ['nvidia2', 'nvidia/nemotron-3.5-super-vl-120b-a12b'], ['cohere', null], ['openrouter', null]],
   vision: [['nvidia', 'nvidia/nemotron-3.5-bolt-e4b'], ['nvidia', 'nvidia/nemotron-3.5-super-vl-120b-a12b']],
 };
 // Gemini keys join the chat and agent ladders right after the primary slot: a free key is worth a
